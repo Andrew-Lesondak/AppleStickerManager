@@ -12,6 +12,12 @@ final class PurchaseManager: ObservableObject {
 
     func load() {
         isUnlocked = defaults.bool(forKey: unlockKey)
+#if DEBUG
+        // Never lock out local development if StoreKit/paywall state gets out of sync.
+        if !isUnlocked {
+            unlock()
+        }
+#endif
     }
 
     func purchase() async {

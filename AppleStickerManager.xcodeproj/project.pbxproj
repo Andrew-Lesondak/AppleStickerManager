@@ -82,13 +82,13 @@
 		0A74DE1E5EE1F9B68DD9965C /* RootLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootLibraryView.swift; sourceTree = "<group>"; };
 		2BD4BBD9C5CFB391AB397B29 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		36BBF99B133D58021A0B4FBF /* StickerModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerModels.swift; sourceTree = "<group>"; };
-		389E42DD2845C778DB2529FC /* AppleStickerManager.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppleStickerManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		389E42DD2845C778DB2529FC /* AppleStickerManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppleStickerManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BC40BB23D4EA65D74140B25 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		4B91DD5EC6C2B65901CF6F23 /* LivePhotoResourceFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePhotoResourceFetcher.swift; sourceTree = "<group>"; };
 		4DA134E5F18FF7130B849319 /* StickerLibraryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerLibraryViewModel.swift; sourceTree = "<group>"; };
-		5E4C9DC123D248936D983365 /* ShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E4C9DC123D248936D983365 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7373DA1C36B7D9A8F0B59F4F /* StickerGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerGridView.swift; sourceTree = "<group>"; };
-		75613032ECE3F1FE3E28A061 /* MessagesExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MessagesExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		75613032ECE3F1FE3E28A061 /* MessagesExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MessagesExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7870D1F1491FDB3BDF3FC70B /* StickerThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerThumbnailView.swift; sourceTree = "<group>"; };
 		7B078FAF645081F6CD0D0F2F /* StickerCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerCell.swift; sourceTree = "<group>"; };
 		89A40381FC5EB4E9C9AF11C8 /* StickerQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerQuery.swift; sourceTree = "<group>"; };
@@ -102,6 +102,9 @@
 		C018C5A38402B76D47D5333E /* BulkActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BulkActionsView.swift; sourceTree = "<group>"; };
 		CAEF6D001D5E100C8CAB796C /* NamePromptSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NamePromptSheet.swift; sourceTree = "<group>"; };
 		CDEB1F9F02653B0700E9B140 /* ImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessor.swift; sourceTree = "<group>"; };
+		D96791982F63796200649467 /* AppleStickerManager.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = AppleStickerManager.entitlements; path = AppleStickerManager/AppleStickerManager.entitlements; sourceTree = "<group>"; };
+		D96791992F63796800649467 /* MessagesExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MessagesExtension.entitlements; sourceTree = SOURCE_ROOT; };
+		D967919A2F63796C00649467 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = SOURCE_ROOT; };
 		DBEEAC7B4DDFB5C0080C370D /* StickerLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerLibraryStore.swift; sourceTree = "<group>"; };
 		E50C30E3810E8703D1373D3D /* PurchaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseManager.swift; sourceTree = "<group>"; };
 		E79E1C199B9DA2644772C9C5 /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesViewController.swift; sourceTree = "<group>"; };
@@ -148,6 +151,7 @@
 		3031DA626741BA9678401BA4 /* ShareExtension */ = {
 			isa = PBXGroup;
 			children = (
+				D967919A2F63796C00649467 /* ShareExtension.entitlements */,
 				2BD4BBD9C5CFB391AB397B29 /* ShareViewController.swift */,
 			);
 			name = ShareExtension;
@@ -157,6 +161,7 @@
 		81C5AB95A8D3BAE7D3633727 = {
 			isa = PBXGroup;
 			children = (
+				D96791982F63796200649467 /* AppleStickerManager.entitlements */,
 				033DE2FDD43A7616220A0666 /* App */,
 				938B49C8A00455AD8F3A0496 /* MessagesExtension */,
 				D919C75D0CA9ED3913E7CF5D /* Shared */,
@@ -168,6 +173,7 @@
 		938B49C8A00455AD8F3A0496 /* MessagesExtension */ = {
 			isa = PBXGroup;
 			children = (
+				D96791992F63796800649467 /* MessagesExtension.entitlements */,
 				E79E1C199B9DA2644772C9C5 /* MessagesViewController.swift */,
 				7B078FAF645081F6CD0D0F2F /* StickerCell.swift */,
 			);
@@ -382,10 +388,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = AppleStickerManager/AppleStickerManager.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -400,7 +407,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = MessagesExtension.entitlements;
 				INFOPLIST_FILE = "Config/MessagesExtension-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -417,7 +424,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = ShareExtension.entitlements;
 				INFOPLIST_FILE = "Config/ShareExtension-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -434,7 +441,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = MessagesExtension.entitlements;
 				INFOPLIST_FILE = "Config/MessagesExtension-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -451,7 +458,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = ShareExtension.entitlements;
 				INFOPLIST_FILE = "Config/ShareExtension-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -468,10 +475,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "";
+				CODE_SIGN_ENTITLEMENTS = AppleStickerManager/AppleStickerManager.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
