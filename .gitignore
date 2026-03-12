@@ -1,0 +1,29 @@
+# macOS / Xcode
+.DS_Store
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+**/*.xcworkspace/xcuserdata/**
+**/*.xcodeproj/xcuserdata/**
+
+# Secrets / credentials
+.env
+.env.*
+*.pem
+*.key
+**/secrets/**
+**/private/**
+**/.aws/**
+**/.ssh/**
+
+# Ruby / Fastlane signing artifacts
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Local config / caches
+*.log
+*.tmp
+.tmp/
