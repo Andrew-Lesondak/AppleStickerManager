@@ -48,17 +48,23 @@ enum ImageProcessor {
             source.draw(in: CGRect(origin: origin, size: drawSize))
         }
 
-        guard let data = image.pngData() else { return nil }
+        let finalImage = trimmedTransparentImage(image) ?? image
+        let finalSize = CGSize(
+            width: finalImage.size.width.rounded(.toNearestOrAwayFromZero),
+            height: finalImage.size.height.rounded(.toNearestOrAwayFromZero)
+        )
+
+        guard let data = finalImage.pngData() else { return nil }
 
         if data.count > 500_000 {
-            if let pngDownsampled = downsamplePNG(image: image, maxBytes: 500_000) {
+            if let pngDownsampled = downsamplePNG(image: finalImage, maxBytes: 500_000) {
                 return pngDownsampled
             }
             // JPEG strips alpha, so only use it for non-transparent images.
             if !sourceHasAlpha {
-                return compressJPEG(image: image, maxBytes: 500_000)
+                return compressJPEG(image: finalImage, maxBytes: 500_000)
             }
-            if let transparentCompressed = compressTransparentPNG(image: image, maxBytes: 500_000) {
+            if let transparentCompressed = compressTransparentPNG(image: finalImage, maxBytes: 500_000) {
                 return transparentCompressed
             }
             return nil
@@ -66,40 +72,48 @@ enum ImageProcessor {
 
         return ProcessedStickerImage(
             data: data,
-            width: Int(targetSize),
-            height: Int(targetSize),
+            width: Int(max(1, finalSize.width)),
+            height: Int(max(1, finalSize.height)),
             fileExtension: "png"
         )
     }
 
     private static func downsamplePNG(image: UIImage, maxBytes: Int) -> ProcessedStickerImage? {
-        var currentSize: CGFloat = 618
-        while currentSize >= 300 {
+        let maxDimension = max(image.size.width, image.size.height)
+        let aspectRatio = image.size.width / max(image.size.height, 1)
+        var currentMaxDimension: CGFloat = maxDimension
+
+        while currentMaxDimension >= 180 {
+            let renderSize = scaledSize(maxDimension: currentMaxDimension, aspectRatio: aspectRatio)
             let format = UIGraphicsImageRendererFormat.default()
             format.opaque = false
-            let renderer = UIGraphicsImageRenderer(size: CGSize(width: currentSize, height: currentSize), format: format)
+            let renderer = UIGraphicsImageRenderer(size: renderSize, format: format)
             let resized = renderer.image { _ in
-                image.draw(in: CGRect(origin: .zero, size: CGSize(width: currentSize, height: currentSize)))
+                image.draw(in: CGRect(origin: .zero, size: renderSize))
             }
             if let data = resized.pngData(), data.count <= maxBytes {
                 return ProcessedStickerImage(
                     data: data,
-                    width: Int(currentSize),
-                    height: Int(currentSize),
+                    width: Int(max(1, renderSize.width.rounded(.toNearestOrAwayFromZero))),
+                    height: Int(max(1, renderSize.height.rounded(.toNearestOrAwayFromZero))),
                     fileExtension: "png"
                 )
             }
-            currentSize -= 24
+            currentMaxDimension -= 24
         }
         return nil
     }
 
     private static func compressJPEG(image: UIImage, maxBytes: Int) -> ProcessedStickerImage? {
-        var currentSize: CGFloat = 618
-        while currentSize >= 300 {
-            let renderer = UIGraphicsImageRenderer(size: CGSize(width: currentSize, height: currentSize))
+        let maxDimension = max(image.size.width, image.size.height)
+        let aspectRatio = image.size.width / max(image.size.height, 1)
+        var currentMaxDimension: CGFloat = maxDimension
+
+        while currentMaxDimension >= 180 {
+            let renderSize = scaledSize(maxDimension: currentMaxDimension, aspectRatio: aspectRatio)
+            let renderer = UIGraphicsImageRenderer(size: renderSize)
             let resized = renderer.image { _ in
-                image.draw(in: CGRect(origin: .zero, size: CGSize(width: currentSize, height: currentSize)))
+                image.draw(in: CGRect(origin: .zero, size: renderSize))
             }
 
             var quality: CGFloat = 0.92
@@ -107,52 +121,56 @@ enum ImageProcessor {
                 if let data = resized.jpegData(compressionQuality: quality), data.count <= maxBytes {
                     return ProcessedStickerImage(
                         data: data,
-                        width: Int(currentSize),
-                        height: Int(currentSize),
+                        width: Int(max(1, renderSize.width.rounded(.toNearestOrAwayFromZero))),
+                        height: Int(max(1, renderSize.height.rounded(.toNearestOrAwayFromZero))),
                         fileExtension: "jpg"
                     )
                 }
                 quality -= 0.08
             }
-            currentSize -= 24
+            currentMaxDimension -= 24
         }
         return nil
     }
 
     // Keeps transparency while reducing PNG size via posterization + downscaling.
     private static func compressTransparentPNG(image: UIImage, maxBytes: Int) -> ProcessedStickerImage? {
-        var currentSize: CGFloat = 618
+        let maxDimension = max(image.size.width, image.size.height)
+        let aspectRatio = image.size.width / max(image.size.height, 1)
+        var currentMaxDimension: CGFloat = maxDimension
         let step: CGFloat = 12
 
         // Phase 1: preserve full color fidelity and reduce size via pure downscaling.
-        while currentSize >= 300 {
+        while currentMaxDimension >= 180 {
+            let renderSize = scaledSize(maxDimension: currentMaxDimension, aspectRatio: aspectRatio)
             let format = UIGraphicsImageRendererFormat.default()
             format.opaque = false
-            let renderer = UIGraphicsImageRenderer(size: CGSize(width: currentSize, height: currentSize), format: format)
+            let renderer = UIGraphicsImageRenderer(size: renderSize, format: format)
             let resized = renderer.image { _ in
-                image.draw(in: CGRect(origin: .zero, size: CGSize(width: currentSize, height: currentSize)))
+                image.draw(in: CGRect(origin: .zero, size: renderSize))
             }
 
             if let raw = resized.pngData(), raw.count <= maxBytes {
                 return ProcessedStickerImage(
                     data: raw,
-                    width: Int(currentSize),
-                    height: Int(currentSize),
+                    width: Int(max(1, renderSize.width.rounded(.toNearestOrAwayFromZero))),
+                    height: Int(max(1, renderSize.height.rounded(.toNearestOrAwayFromZero))),
                     fileExtension: "png"
                 )
             }
-            currentSize -= step
+            currentMaxDimension -= step
         }
 
         // Phase 2 (last resort): very mild posterization only.
         let posterizeLevels: [Float] = [128, 96, 80, 64]
-        currentSize = 618
-        while currentSize >= 300 {
+        currentMaxDimension = maxDimension
+        while currentMaxDimension >= 180 {
+            let renderSize = scaledSize(maxDimension: currentMaxDimension, aspectRatio: aspectRatio)
             let format = UIGraphicsImageRendererFormat.default()
             format.opaque = false
-            let renderer = UIGraphicsImageRenderer(size: CGSize(width: currentSize, height: currentSize), format: format)
+            let renderer = UIGraphicsImageRenderer(size: renderSize, format: format)
             let resized = renderer.image { _ in
-                image.draw(in: CGRect(origin: .zero, size: CGSize(width: currentSize, height: currentSize)))
+                image.draw(in: CGRect(origin: .zero, size: renderSize))
             }
 
             for level in posterizeLevels {
@@ -160,17 +178,83 @@ enum ImageProcessor {
                 if let data = posterized.pngData(), data.count <= maxBytes {
                     return ProcessedStickerImage(
                         data: data,
-                        width: Int(currentSize),
-                        height: Int(currentSize),
+                        width: Int(max(1, renderSize.width.rounded(.toNearestOrAwayFromZero))),
+                        height: Int(max(1, renderSize.height.rounded(.toNearestOrAwayFromZero))),
                         fileExtension: "png"
                     )
                 }
             }
 
-            currentSize -= step
+            currentMaxDimension -= step
         }
 
         return nil
+    }
+
+    private static func trimmedTransparentImage(_ image: UIImage, alphaThreshold: UInt8 = 8, padding: CGFloat = 10) -> UIImage? {
+        guard let cgImage = image.cgImage else { return nil }
+
+        let width = cgImage.width
+        let height = cgImage.height
+        guard width > 0, height > 0 else { return nil }
+
+        let bytesPerPixel = 4
+        let bytesPerRow = bytesPerPixel * width
+        let bitsPerComponent = 8
+        var pixels = [UInt8](repeating: 0, count: width * height * bytesPerPixel)
+
+        guard let context = CGContext(
+            data: &pixels,
+            width: width,
+            height: height,
+            bitsPerComponent: bitsPerComponent,
+            bytesPerRow: bytesPerRow,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return nil
+        }
+
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        var minX = width
+        var minY = height
+        var maxX = -1
+        var maxY = -1
+
+        for y in 0..<height {
+            for x in 0..<width {
+                let alpha = pixels[(y * width + x) * bytesPerPixel + 3]
+                if alpha > alphaThreshold {
+                    minX = min(minX, x)
+                    minY = min(minY, y)
+                    maxX = max(maxX, x)
+                    maxY = max(maxY, y)
+                }
+            }
+        }
+
+        guard maxX >= minX, maxY >= minY else { return nil }
+
+        let scale = image.scale
+        let pixelPadding = Int((padding * scale).rounded(.up))
+        let originX = max(0, minX - pixelPadding)
+        let originY = max(0, minY - pixelPadding)
+        let rectWidth = min(width - originX, (maxX - minX + 1) + (pixelPadding * 2))
+        let rectHeight = min(height - originY, (maxY - minY + 1) + (pixelPadding * 2))
+        let cropRect = CGRect(x: originX, y: originY, width: rectWidth, height: rectHeight)
+
+        guard let cropped = cgImage.cropping(to: cropRect) else { return nil }
+        return UIImage(cgImage: cropped, scale: scale, orientation: .up)
+    }
+
+    private static func scaledSize(maxDimension: CGFloat, aspectRatio: CGFloat) -> CGSize {
+        let safeAspectRatio = max(aspectRatio, 0.01)
+        if safeAspectRatio >= 1 {
+            return CGSize(width: maxDimension, height: maxDimension / safeAspectRatio)
+        }
+
+        return CGSize(width: maxDimension * safeAspectRatio, height: maxDimension)
     }
 
     static func renderAnimatedStickerGIF(
